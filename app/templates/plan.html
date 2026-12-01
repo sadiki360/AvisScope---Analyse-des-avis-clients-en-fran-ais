@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Plan · AvisScope{% endblock %}
+{% block content %}
+<h1>Plan {{ plan.label }}</h1>
+<p class="mb-4">{{ actor.organization.name }} · {{ "{:,}".format(plan.monthly_reviews).replace(",", " ") }} avis par mois</p>
+<div class="row g-3">
+  {% for candidate in plans.values() %}
+  <div class="col-md-6"><section class="panel h-100">
+    <h2 class="h4">{{ candidate.label }}</h2>
+    <p><strong>{{ "{:,}".format(candidate.monthly_reviews).replace(",", " ") }}</strong> avis par mois</p>
+    <ul>
+    {% for feature, label in features.items() %}
+      {% if feature in candidate.features %}<li>{{ label }}</li>{% endif %}
+    {% endfor %}
+    </ul>
+  </section></div>
+  {% endfor %}
+</div>
+{% endblock %}

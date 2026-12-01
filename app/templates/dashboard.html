@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "sidebar.html" import icon %}
+{% block title %}Tableau de bord · AvisScope{% endblock %}
+{% block content %}
+<div class="dashboard-heading">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p class="text-body-secondary mb-0">Suivi des avis clients de {{ actor.organization.name }}</p>
+  </div>
+  <a class="btn btn-primary" href="/organization/reviews/import">{% if actor.role in manager_roles %}Importer des avis{% else %}Voir les importations{% endif %}</a>
+</div>
+
+<form class="panel filter-panel" method="get" action="/organization/dashboard" aria-label="Filtrer les avis">
+  <div class="filter-grid">
+    <div><label class="form-label" for="start">Du</label>
+      <input class="form-control" id="start" type="date" name="start" value="{{ filters.start or '' }}"></div>
+    <div><label class="form-label" for="end">Au</label>
+      <input class="form-control" id="end" type="date" name="end" value="{{ filters.end or '' }}"></div>
+    {% for key, label in [('brand', 'Marque'), ('store', 'Magasin'), ('product', 'Produit')] %}
+    <div><label class="form-label" for="{{ key }}_id">{{ label }}</label>
+      <select class="form-select" name="{{ key }}_id" id="{{ key }}_id">
+        <option value="">Tous</option>
+        {% for item in catalog[key] %}
+        <option value="{{ item.id }}"{% if item.id == filters[key ~ '_id'] %} selected{% endif %}>
+          {{ item.name }}{% if key != 'brand' %} · {{ item.brand.name }}{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="d-flex gap-2 align-items-center flex-wrap mt-3">
+    <button class="btn btn-primary btn-sm">Appliquer les filtres</button>
+    <a class="btn btn-outline-secondary btn-sm" href="/organization/dashboard">Réinitialiser</a>
+    <small class="text-body-secondary ms-sm-auto">Dates de publication en UTC</small>
+  </div>
+</form>
+
+<section class="kpi-grid" aria-label="Indicateurs des avis et du quota">
+  {% for key, label, value, context, symbol in [
+     ('total', 'Total des avis', stats.total, 'Périmètre sélectionné', 'reviews'),
+     ('analyzed', 'Avis analysés', stats.analyzed, 'Analyse complète', 'dashboard'),
+     ('pending', 'En attente', stats.pending, 'Avant analyse', 'imports'),
+     ('used', 'Quota utilisé', used, plan.label ~ ' · Mois UTC', 'plan'),
+     ('remaining', 'Quota restant', remaining, 'Sur ' ~ plan.monthly_reviews ~ ' avis', 'plan')
+  ] %}
+  <article class="panel kpi-card">
+    <div class="kpi-icon">{{ icon(symbol) }}</div>
+    <h2>{{ label }}</h2>
+    <strong id="kpi-{{ key }}">{{ value }}</strong>
+    <span>{{ context }}</span>
+    {% if key == 'used' %}
+    <progress aria-label="Progression du quota" value="{{ [used, plan.monthly_reviews]|min }}" max="{{ plan.monthly_reviews }}"></progress>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% if stats.processing or stats.failed %}
+<p class="small text-body-secondary">{% if stats.processing %}En cours · {{ stats.processing }}{% endif %}{% if stats.processing and stats.failed %} — {% endif %}{% if stats.failed %}Échecs · {{ stats.failed }}{% endif %}</p>
+{% endif %}
+
+<div class="chart-grid">
+  {% for key, title, rows, caption in [
+    ('timeline', 'Évolution des avis', stats.series, 'Volume par date de publication'),
+    ('sources', 'Sources des avis', stats.sources, 'Répartition du volume importé')
+  ] %}
+  <section class="panel chart-panel">
+    <h2>{{ title }}</h2>
+    <p class="text-body-secondary small">{{ caption }}</p>
+    {% if rows %}
+      <div class="chart-container" hidden>
+        <canvas data-chart="{{ key }}" data-points='{{ rows|tojson }}' role="img" aria-label="{{ title }}"></canvas>
+      </div>
+      <details class="chart-data mt-3" open>
+        <summary>Données du graphique</summary>
+        <table class="table table-sm mt-2 mb-0">
+          <thead><tr><th scope="col">{{ 'Période' if key == 'timeline' else 'Source' }}</th><th scope="col">Avis</th></tr></thead>
+          <tbody>{% for label, count in rows %}<tr><th scope="row">{{ label }}</th><td>{{ count }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </details>
+    {% else %}
+      <p class="empty-state mb-0">Aucun avis pour les filtres sélectionnés.</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+
+<section class="panel sentiment-panel">
+  <h2>Sentiments</h2>
+  {% if not stats.analyzed %}<p class="empty-state">Aucun avis analysé pour les filtres sélectionnés.</p>{% endif %}
+  <dl class="row g-3 mb-0">
+    <div class="col-sm-4"><dt>Positif</dt><dd>{{ stats.positive if stats.analyzed else '—' }}</dd></div>
+    <div class="col-sm-4"><dt>Négatif</dt><dd>{{ stats.negative if stats.analyzed else '—' }}</dd></div>
+    <div class="col-sm-4"><dt>Neutre</dt><dd>Indisponible dans le schéma actuel</dd></div>
+  </dl>
+</section>
+{% endblock %}
+{% block scripts %}
+{% if stats.total %}
+<script src="{{ chart_url }}" integrity="{{ chart_integrity }}" crossorigin="anonymous" defer></script>
+<script src="/static/dashboard.js" defer></script>
+{% endif %}
+{% endblock %}

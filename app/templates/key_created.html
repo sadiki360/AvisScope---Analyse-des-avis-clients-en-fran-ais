@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle clé API · AvisScope{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1 class="h2">Clé API créée</h1>
+  <p>Copiez la clé maintenant. Elle s’affiche uniquement sur cette page de confirmation.</p>
+  <code class="secret mb-3">{{ secret }}</code>
+  <a href="/organization/api-keys">Retour aux clés API</a>
+</section>
+{% endblock %}

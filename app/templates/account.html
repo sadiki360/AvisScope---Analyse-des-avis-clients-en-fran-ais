@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Mon espace · AvisScope{% endblock %}
+{% block content %}
+<h1 class="mb-4">Mon espace</h1>
+<section class="panel">
+  <h2 class="h4">{{ user.name }}</h2>
+  <p>{{ user.email }}</p>
+  <h3 class="h5">Mes organisations</h3>
+  <ul class="list-group list-group-flush">
+  {% for membership in memberships %}
+    <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>{{ membership.organization.name }} · {{ role_labels[membership.role] }}</span>
+      {% if membership.organization_id == organization_id %}
+        <a class="btn btn-primary btn-sm" href="/organization/dashboard">Ouvrir le tableau de bord</a>
+      {% else %}
+        <form method="post" action="/account/organization">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="organization_id" value="{{ membership.organization_id }}">
+          <button class="btn btn-outline-secondary btn-sm">Sélectionner</button>
+        </form>
+      {% endif %}
+    </li>
+  {% else %}
+    <li class="list-group-item px-0">Vous pouvez rejoindre une organisation via son lien d’invitation.</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endblock %}

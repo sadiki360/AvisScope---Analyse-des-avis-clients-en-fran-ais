@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Avis clients · AvisScope{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-3 mb-3">
+  <h1>Avis clients</h1>
+  <a class="btn btn-primary" href="/organization/reviews/import">Importations</a>
+</div>
+<p>Quota du mois UTC · <strong>{{ used }} / {{ plan.monthly_reviews }}</strong> avis</p>
+<section class="panel">
+  {% if items %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th scope="col">Avis</th><th scope="col">Publication UTC</th><th scope="col">Statut</th></tr></thead>
+      <tbody>
+      {% for review in items %}
+      <tr>
+        <td class="text-break">{{ review.text }}
+          {% if review.brand %}<div class="small text-body-secondary">{{ review.brand.name }}{% if review.store %} · {{ review.store.name }}{% endif %}{% if review.product %} · {{ review.product.name }}{% endif %}</div>{% endif %}
+        </td>
+        <td class="text-nowrap">{{ review.published_at.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td>{{ statuses[review.status] }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="mb-0">Aucun avis sur cette page.</p>{% endif %}
+</section>
+{% if next_page %}<a class="btn btn-outline-secondary mt-3" href="?before={{ next_page }}">Avis précédents</a>{% endif %}
+{% endblock %}

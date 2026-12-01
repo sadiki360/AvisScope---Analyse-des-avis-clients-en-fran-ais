@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Erreur {{ status }} · AvisScope{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1 class="h2">{% if status == 401 %}Connexion requise{% else %}Impossible de poursuivre{% endif %}</h1>
+  <p>{{ message }}</p>
+  {% if status == 401 %}
+    <a class="btn btn-primary" href="/login">Se connecter</a>
+    {% if request.url.path == "/invitations/accept" %}
+      <p class="mt-3 mb-0">Une fois connecté avec l’adresse invitée, rouvrez le lien d’invitation.</p>
+    {% endif %}
+  {% else %}
+    <a href="/account">Retour à mon espace</a>
+  {% endif %}
+</section>
+{% endblock %}

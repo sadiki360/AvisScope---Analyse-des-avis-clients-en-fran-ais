@@ -1,0 +1,36 @@
+{% macro icon(name) %}
+<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name == 'dashboard' %}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+{% elif name == 'reviews' %}<path d="M21 16a2 2 0 0 1-2 2H8l-5 3v-5a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2zM7 9h9M7 13h6"/>
+{% elif name == 'imports' %}<path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/>
+{% elif name == 'organization' %}<path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-4 7v-4h2v4"/>
+{% elif name == 'members' %}<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/>
+{% elif name == 'keys' %}<circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-4-4 3-3m-1 5 3-3"/>
+{% elif name == 'plan' %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>
+{% elif name == 'account' %}<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+{% endif %}
+</svg>
+{% endmacro %}
+
+{% macro navigation(actor, active, role_labels, manager_roles) %}
+<div class="sidebar-org">
+  <strong>{{ actor.organization.name }}</strong>
+  <span>{{ role_labels[actor.role] }} · {{ 'Pro' if actor.organization.plan == 'pro' else 'Gratuit' }}</span>
+</div>
+<nav class="sidebar-nav" aria-label="Organisation">
+  {% for key, path, label in [
+    ('dashboard', '/organization/dashboard', 'Tableau de bord'),
+    ('reviews', '/organization/reviews', 'Avis clients'),
+    ('imports', '/organization/reviews/import', 'Importations'),
+    ('organization', '/organization', 'Organisation'),
+    ('members', '/organization/members', 'Membres'),
+    ('keys', '/organization/api-keys', 'Clés API'),
+    ('plan', '/organization/plan', 'Plan'),
+    ('account', '/account', 'Mon espace')
+  ] %}
+    {% if key != 'keys' or actor.role in manager_roles %}
+    <a href="{{ path }}"{% if active == path %} aria-current="page"{% endif %}>{{ icon(key) }}{{ label }}</a>
+    {% endif %}
+  {% endfor %}
+</nav>
+{% endmacro %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Organisation · AvisScope{% endblock %}
+{% block content %}
+<h1>{{ actor.organization.name }}</h1>
+<p class="text-body-secondary mb-4">{{ role_labels[actor.role] }} · Plan {{ plan.label }}</p>
+{% set can_edit = actor.role in manager_roles %}
+{% for kind, items in groups.items() %}
+<section class="panel mb-3">
+  <h2 class="h4">{{ labels[kind] }}</h2>
+  <ul class="list-group list-group-flush mb-3">
+  {% for item in items %}
+    <li class="list-group-item px-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <span>{{ item.name }}{% if kind != 'brands' %} · {{ item.brand.name }}{% endif %}</span>
+      {% if can_edit %}
+      <details>
+        <summary>Gérer</summary>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <form method="post" class="d-flex gap-2" action="/organization/catalog/{{ kind }}/{{ item.id }}/edit">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input class="form-control form-control-sm" name="name" value="{{ item.name }}" aria-label="Nouveau nom" required maxlength="150">
+            <button class="btn btn-outline-secondary btn-sm">Renommer</button>
+          </form>
+          <form method="post" action="/organization/catalog/{{ kind }}/{{ item.id }}/remove">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="btn btn-outline-danger btn-sm">Supprimer</button>
+          </form>
+        </div>
+      </details>
+      {% endif %}
+    </li>
+  {% else %}<li class="list-group-item px-0 text-body-secondary">Aucun élément enregistré.</li>{% endfor %}
+  </ul>
+  {% if can_edit %}
+    {% if kind == 'brands' and items and 'multiple_brands' not in plan.features %}
+      <p class="mb-0">Le plan Gratuit autorise une seule marque.</p>
+    {% elif kind != 'brands' and not groups.brands %}
+      <p class="mb-0">Créez d’abord une marque.</p>
+    {% else %}
+      <form class="row g-2" method="post" action="/organization/catalog/{{ kind }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="col-sm"><input class="form-control" name="name" placeholder="Nom" aria-label="Nom" maxlength="150" required></div>
+        {% if kind != 'brands' %}
+        <div class="col-sm"><select class="form-select" name="brand_id" aria-label="Marque" required>
+          <option value="">Sélectionner une marque</option>
+          {% for brand in groups.brands %}<option value="{{ brand.id }}">{{ brand.name }}</option>{% endfor %}
+        </select></div>
+        {% endif %}
+        <div class="col-sm-auto"><button class="btn btn-primary">Ajouter</button></div>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

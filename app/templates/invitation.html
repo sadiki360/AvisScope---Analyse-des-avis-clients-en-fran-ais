@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Accepter une invitation · AvisScope{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1 class="h2">Accepter une invitation</h1>
+  <p>Compte connecté · {{ user.email }}</p>
+  <form method="post" action="/invitations/accept" class="vstack gap-3">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div><label class="form-label" for="invitation-token">Jeton d’invitation</label>
+      <input class="form-control" type="password" id="invitation-token" name="token" required
+             minlength="43" maxlength="43" autocomplete="off"></div>
+    <button class="btn btn-primary">Rejoindre l’organisation</button>
+  </form>
+</section>
+<script src="/static/invitation.js" defer></script>
+{% endblock %}

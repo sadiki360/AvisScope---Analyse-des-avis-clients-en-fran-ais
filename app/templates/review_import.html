@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Importations · AvisScope{% endblock %}
+{% block content %}
+<h1>Importations d’avis</h1>
+<p>Quota du mois UTC · <strong>{{ used }} / {{ plan.monthly_reviews }}</strong> avis</p>
+{% if actor.role in manager_roles %}
+<section class="panel mb-4">
+  <h2 class="h4">Importer un CSV</h2>
+  <p>Utilisez un CSV séparé par des virgules, en UTF-8 avec ou sans BOM. Maximum 1 Mio et 1 000 avis.</p>
+  <p>Seule la colonne <code>text</code> est obligatoire. Les colonnes facultatives sont <code>published_at</code>,
+    <code>brand</code>, <code>store</code>, <code>product</code> et <code>external_id</code>.
+    Indiquez la marque pour renseigner un magasin ou un produit. La date accepte le format AAAA-MM-JJ ou un horodatage ISO avec fuseau.</p>
+  <p><a href="/organization/reviews/template.csv">Télécharger le modèle CSV</a></p>
+  <form method="post" action="/organization/reviews/import" enctype="multipart/form-data" class="row g-2">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="col-sm">
+      <label class="form-label" for="file">Fichier CSV</label>
+      <input class="form-control" id="file" name="file" type="file" accept=".csv,text/csv" required>
+    </div>
+    <div class="col-sm-auto align-self-end"><button class="btn btn-primary">Importer</button></div>
+  </form>
+</section>
+{% endif %}
+{% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
+{% if result %}
+<section class="panel mb-4" aria-label="Résultat de l’import">
+  <p><strong>{{ result.imported }}</strong> importés · <strong>{{ result.rejected }}</strong> rejetés · <strong>{{ result.duplicates }}</strong> doublons</p>
+  {% if result.errors %}
+  <ul class="mb-0">
+    {% for item in result.errors[:100] %}<li>Ligne {{ item.row }} · {{ item.message }}</li>{% endfor %}
+  </ul>
+  {% if result.errors|length > 100 %}<p class="mt-2 mb-0">Les 100 premières erreurs sont affichées.</p>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+<section class="panel">
+  <h2 class="h4">Historique</h2>
+  {% if history %}
+  <div class="table-responsive"><table class="table mb-0">
+    <thead><tr><th scope="col">Date UTC</th><th scope="col">Source</th><th scope="col">Importés</th>
+      <th scope="col">Rejetés</th><th scope="col">Doublons</th></tr></thead>
+    <tbody>
+      {% for batch in history %}
+      <tr><td>{{ batch.created_at.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ batch.source|upper }}</td>
+        <td>{{ batch.imported }}</td><td>{{ batch.rejected }}</td><td>{{ batch.duplicates }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="mb-0">Aucune importation enregistrée.</p>{% endif %}
+</section>
+{% if next_page %}<a class="btn btn-outline-secondary mt-3" href="?before={{ next_page }}">Importations précédentes</a>{% endif %}
+{% endblock %}

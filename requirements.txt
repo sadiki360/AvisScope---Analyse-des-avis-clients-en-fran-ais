@@ -1,0 +1,22 @@
+# Socle web et tests de démarrage
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+Jinja2>=3.1.6,<4
+httpx>=0.28,<1
+pytest>=8.3,<10
+
+# Persistance PostgreSQL et migrations
+SQLAlchemy>=2.0.40,<2.1
+psycopg[binary]>=3.2,<4
+alembic>=1.15,<2
+
+# Authentification et formulaires
+argon2-cffi>=25.1,<26
+PyJWT>=2.12,<3
+email-validator>=2.2,<3
+python-multipart>=0.0.22,<1
+
+# Configuration locale et contrôle de connexion Redis
+python-dotenv[cli]>=1.1,<2
+redis>=6,<8
+rq>=2.8,<3

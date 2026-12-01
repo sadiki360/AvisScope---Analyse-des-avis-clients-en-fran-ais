@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Invitation · AvisScope{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1 class="h2">Invitation enregistrée</h1>
+  {% if link %}
+    <p>Mode développement, sans SMTP. Aucun e-mail n’a été envoyé. Copiez le lien pour le partager avec l’invité.</p>
+    <code class="secret mb-3">{{ link }}</code>
+  {% else %}
+    <p>Le serveur SMTP a accepté le message d’invitation.</p>
+  {% endif %}
+  <a href="/organization/members">Retour aux membres</a>
+</section>
+{% endblock %}
