@@ -104,17 +104,11 @@ Le dispatcher interroge PostgreSQL toutes les cinq secondes. Ajoutez `--once` po
 
 ## Tests
 
+La [documentation ML CPU](docs/ml-environment.md) décrit l’environnement séparé, les gabarits d’annotation et la procédure de test sur PostgreSQL et Redis dédiés.
+
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Pour inclure les tests d’intégration, démarrez PostgreSQL et Redis et exécutez les commandes suivantes dans PowerShell.
-
-```powershell
-$env:AVISSCOPE_RUN_INTEGRATION = "1"
-.\.venv\Scripts\python.exe -m dotenv run -- .\.venv\Scripts\python.exe -m pytest -q
-Remove-Item Env:AVISSCOPE_RUN_INTEGRATION
-```
-
-La suite crée des bases locales vides nommées avisscope_test_<identifiant>. Les migrations montent, reviennent à la révision de base puis remontent dans ces bases avant les tests. Le compte PostgreSQL doit avoir le droit CREATEDB. Les bases de test sont conservées après chaque passage. Redis est vérifié avec un PING authentifié et des files RQ nommées pour les tests. Les invitations utilisent le mode sans SMTP.
+Les 14 tests d’intégration s’activent explicitement avec des services réservés aux tests. La procédure ci-dessus détaille leurs prérequis et l’isolation des bases PostgreSQL.
 

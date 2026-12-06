@@ -1,4 +1,5 @@
 .venv/
+.venv-ml/
 .env
 .env.*
 !.env.example
@@ -9,6 +10,12 @@ __pycache__/
 htmlcov/
 ml/data/*
 !ml/data/.gitkeep
+!ml/data/raw/
+ml/data/raw/*
+!ml/data/raw/.gitkeep
+!ml/data/processed/
+ml/data/processed/*
+!ml/data/processed/.gitkeep
 ml/artifacts/*
 !ml/artifacts/.gitkeep
 

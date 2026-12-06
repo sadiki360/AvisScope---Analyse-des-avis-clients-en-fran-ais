@@ -1,0 +1,24 @@
+[experiment]
+seed = 42
+device = "cpu"
+
+[allocine]
+dataset = "tblard/allocine"
+revision = "a4654f4896408912913a62ace89614879a549287"
+train_size = 160000
+validation_size = 20000
+test_size = 20000
+
+[commercial]
+minimum_reviews = 300
+independent_annotations = 2
+
+[sentiment]
+labels = ["negative", "positive"]
+vectorizer = "tfidf"
+classifier = "logistic_regression"
+
+[themes]
+labels = ["livraison", "prix", "qualité", "service"]
+vectorizer = "tfidf"
+classifier = "one_vs_rest_logistic_regression"
