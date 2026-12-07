@@ -52,6 +52,7 @@ a { color: #14624f; }
 .filter-panel, .kpi-grid, .chart-grid { margin-bottom: 1.25rem; }
 .filter-panel { padding: 1rem; }
 .filter-grid, .kpi-grid, .chart-grid { display: grid; gap: .9rem; }
+.chart-grid { grid-template-columns: minmax(0, 1fr); }
 .filter-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .filter-grid > div { min-width: 0; }
 .filter-grid .form-label { font-size: .85rem; font-weight: 650; }
@@ -65,6 +66,7 @@ a { color: #14624f; }
 .chart-panel, .sentiment-panel { min-width: 0; }
 .chart-panel h2, .sentiment-panel h2 { font-size: 1.1rem; font-weight: 750; }
 .chart-container { position: relative; height: 15rem; }
+.chart-container canvas { max-width: 100%; }
 .chart-data summary { font-size: .88rem; cursor: pointer; }
 .chart-data[open] { max-height: 20rem; overflow: auto; }
 .empty-state { padding: .85rem; background: #f0f7f3; border-radius: .5rem; color: #435e54; }

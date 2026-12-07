@@ -32,6 +32,26 @@ services:
     build: .
     ports:
       - "127.0.0.1:8000:8000"
+  worker:
+    profiles: ["analysis"]
+    build:
+      context: .
+      target: worker
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-avisscope}
+      POSTGRES_USER: ${POSTGRES_USER:-avisscope}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Initialisez le fichier .env local}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Initialisez le fichier .env local}
+      REVIEW_SENTIMENT_MODEL: ${DOCKER_REVIEW_SENTIMENT_MODEL:-}
+      REVIEW_THEMES_MODEL: ${DOCKER_REVIEW_THEMES_MODEL:-}
+    volumes:
+      - ./ml/artifacts:/srv/avisscope/ml/artifacts:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["python", "-m", "worker.container", "work"]
 
 volumes:
   postgres_data:

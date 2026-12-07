@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from datasets import ClassLabel, Dataset, DatasetDict, Features, Value
 
-from ml.allocine import MANIFEST, inventory, load_local, validate, write_json
+from ml.allocine import MANIFEST, ROOT, inventory, load_local, validate, write_json
 from ml.download_allocine import download
 from ml.explore_allocine import explore, summarize_split
 
@@ -35,7 +35,7 @@ def fixture():
 class AllocineTests(TestCase):
     def test_download_publishes_then_reuses_verified_local_data(self):
         with (
-            TemporaryDirectory() as temp,
+            TemporaryDirectory(dir=ROOT / "artifacts") as temp,
             patch("ml.download_allocine.config", return_value=SETTINGS),
             patch("datasets.load_dataset", return_value=fixture()) as fetch,
         ):
@@ -59,7 +59,7 @@ class AllocineTests(TestCase):
             validate(data, SIZES)
 
     def test_integrity_check_rejects_changed_files(self):
-        with TemporaryDirectory() as temp:
+        with TemporaryDirectory(dir=ROOT / "artifacts") as temp:
             path = Path(temp) / "snapshot"
             fixture().save_to_disk(str(path))
             write_json(path / MANIFEST, {

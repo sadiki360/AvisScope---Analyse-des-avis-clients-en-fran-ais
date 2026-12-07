@@ -22,8 +22,12 @@ class Base(DeclarativeBase):
 
 @lru_cache
 def get_engine() -> Engine:
+    url = get_database_url()
+    connect_args = {"options": "-c timezone=UTC"}
+    if "connect_timeout" not in url.query:
+        connect_args["connect_timeout"] = 5
     return create_engine(
-        get_database_url(), pool_pre_ping=True, connect_args={"options": "-c timezone=UTC"}
+        url, pool_pre_ping=True, connect_args=connect_args
     )
 
 

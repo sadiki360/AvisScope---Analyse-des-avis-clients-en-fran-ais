@@ -1,0 +1,59 @@
+﻿{% extends "base.html" %}
+{% block title %}Alertes · AvisScope{% endblock %}
+{% macro actions(kind, item) %}
+  {% if actor.role in manager_roles and item.status != 'closed' %}
+    <form method="post" action="/organization/alerts/{{ kind }}/{{ item.id }}" class="d-flex flex-wrap gap-2">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if item.status == 'open' %}<button class="btn btn-outline-secondary btn-sm" name="status" value="acknowledged">Marquer comme lue</button>{% endif %}
+      <button class="btn btn-outline-secondary btn-sm" name="status" value="closed">Marquer comme traitée</button>
+    </form>
+  {% endif %}
+{% endmacro %}
+{% set states = {'open':'Non lue', 'acknowledged':'Lue', 'closed':'Traitée'} %}
+{% block content %}
+<h1>Alertes</h1>
+<p class="text-body-secondary">Les scores du modèle sont des estimations. Relisez les avis avant d’intervenir.</p>
+{% if actor.role in manager_roles %}
+<details class="panel mb-3">
+  <summary>Configurer les règles</summary>
+  <form method="post" action="/organization/alerts/rule" class="mt-3">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" value="true" name="enabled" id="enabled"{% if rule is none or rule.enabled %} checked{% endif %}>
+      <label class="form-check-label" for="enabled">Alerter pour les avis prédits négatifs</label></div>
+    <div class="filter-grid mb-3">
+      <div><label class="form-label" for="threshold">Seuil de prédiction (%)</label><input class="form-control" type="number" min="0" max="100" step="0.1" name="threshold" id="threshold" required value="{{ '%.1f'|format(100 * (rule.threshold if rule else default_threshold)) }}"></div>
+      <div><label class="form-label" for="theme">Thème requis</label><select class="form-select" name="theme" id="theme">
+        <option value="0">Tous les thèmes</option>{% for theme in themes %}<option value="{{ theme.id }}"{% if rule and rule.theme_id == theme.id %} selected{% endif %}>{{ theme.name }}</option>{% endfor %}
+      </select></div>
+      <div><label class="form-label" for="minimum_volume">Volume minimum par fenêtre</label><input class="form-control" type="number" min="10" max="50000" name="minimum_volume" id="minimum_volume" required value="{{ rule.minimum_volume if rule else default_volume }}"></div>
+    </div>
+    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" value="true" name="spikes_enabled" id="spikes_enabled"{% if rule is none or rule.spikes_enabled %} checked{% endif %}><label class="form-check-label" for="spikes_enabled">Détecter les hausses sur 24 heures</label></div>
+    <button class="btn btn-primary">Enregistrer</button>
+  </form>
+</details>
+{% endif %}
+<section class="panel mb-3">
+  <h2>Avis signalés</h2>
+  {% for item in individual %}
+    <article class="border-top py-3">
+      <p class="mb-1"><strong>{{ item.reason }}</strong> · {{ 'Priorité haute' if item.priority == 'high' else 'Priorité normale' }} · {{ states[item.status] }}</p>
+      <p class="small text-body-secondary mb-1">{{ item.created_at.strftime('%d/%m/%Y %H:%M') }} UTC</p>
+      <p class="text-break">{{ item.review.text|truncate(240) }}</p>
+      <p><a href="/organization/reviews/{{ item.review_id }}/reply">Voir l’avis et sa réponse</a></p>
+      {{ actions('review', item) }}
+    </article>
+  {% else %}<p class="mb-0">Aucun avis signalé.</p>{% endfor %}
+  {% if next_review %}<a class="btn btn-outline-secondary btn-sm mt-3" href="{{ next_review }}">Avis signalés précédents</a>{% endif %}
+</section>
+<section class="panel">
+  <h2>Hausses du taux négatif</h2>
+  {% for item in spikes %}
+    <article class="border-top py-3">
+      <p><strong>Hausse du taux négatif sur 24 h</strong> · Priorité haute · {{ states[item.status] }}</p>
+      <p>{{ item.period_end.strftime('%d/%m/%Y %H:%M') }} UTC · {{ '%.1f'|format(item.observed_rate * 100) }} % contre {{ '%.1f'|format(item.baseline_rate * 100) }} % sur les 7 jours précédents · {{ item.volume }} avis</p>
+      {{ actions('spike', item) }}
+    </article>
+  {% else %}<p class="mb-0">Aucune hausse significative détectée.</p>{% endfor %}
+  {% if next_spike %}<a class="btn btn-outline-secondary btn-sm mt-3" href="{{ next_spike }}">Hausses précédentes</a>{% endif %}
+</section>
+{% endblock %}

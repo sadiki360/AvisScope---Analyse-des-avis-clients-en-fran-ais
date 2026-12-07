@@ -1,6 +1,7 @@
 .git
 .venv
 .venv-ml
+.venv-worker
 .env
 .env.*
 **/__pycache__

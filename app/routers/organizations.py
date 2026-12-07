@@ -5,12 +5,15 @@ from sqlalchemy.orm import joinedload
 
 from app.models import Brand, Membership, Product, Store, User
 from app.routers.web import (
-    DB, ActiveMembership, ManagerWrite, ResourceId, check_csrf, page, redirect, writing,
+    DB, ActiveMembership, CurrentUser, ManagerWrite, ResourceId, check_csrf, page, redirect, writing,
 )
 from app.schemas.forms import CatalogForm, NamedForm
 from app.services.access import membership_for
 from app.services.organizations import organization_query
-from app.services.plans import FEATURE_LABELS, PLANS, create_brand
+from app.services.plans import (
+    FEATURE_LABELS, PLANS, can_manage_privileged_plan, create_brand, matches_privileged_email, queue_theme_backfill,
+    require_feature, set_plan,
+)
 
 router = APIRouter(prefix="/organization")
 csrf = [Depends(check_csrf)]
@@ -34,11 +37,42 @@ def organization(request: Request, actor: ActiveMembership, db: DB):
 
 
 @router.get("/plan")
-def plan(request: Request, actor: ActiveMembership):
+def plan(request: Request, actor: ActiveMembership, user: CurrentUser):
+    privileged = can_manage_privileged_plan(user, actor)
     return page(
         request, "plan.html", actor=actor, plan=PLANS[actor.organization.plan],
-        plans=PLANS, features=FEATURE_LABELS,
+        plans=PLANS, features=FEATURE_LABELS, privileged=privileged,
+        incomplete_setup=not privileged and actor.role == "owner" and matches_privileged_email(user),
     )
+
+
+def require_privileged_plan(user, actor, confirmed):
+    if not can_manage_privileged_plan(user, actor):
+        raise HTTPException(403, "Cette action est réservée au compte propriétaire autorisé.")
+    if not confirmed:
+        raise HTTPException(422, "Confirmez l’opération pour continuer.")
+
+
+@router.post("/plan/change", dependencies=csrf)
+def change_plan(
+    actor: ManagerWrite, user: CurrentUser, db: DB, target: Annotated[Literal["free", "pro"], Form()],
+    confirmed: Annotated[bool, Form()] = False,
+):
+    require_privileged_plan(user, actor, confirmed)
+    with writing(db):
+        set_plan(db, actor.organization_id, target)
+    return redirect("/organization/plan")
+
+
+@router.post("/plan/reanalyze", dependencies=csrf)
+def reanalyze_for_pro(
+    actor: ManagerWrite, user: CurrentUser, db: DB, confirmed: Annotated[bool, Form()] = False,
+):
+    require_privileged_plan(user, actor, confirmed)
+    require_feature(actor.organization.plan, "themes")
+    with writing(db):
+        queue_theme_backfill(db, actor.organization_id)
+    return redirect("/organization/reviews")
 
 
 @router.get("/members")

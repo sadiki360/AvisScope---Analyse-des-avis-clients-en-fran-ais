@@ -1,0 +1,14 @@
+﻿# Guide utilisateur AvisScope
+
+1. **Créer un compte et une organisation**. Sur [/register](http://127.0.0.1:8000/register), renseignez votre nom, votre entreprise, votre adresse e-mail et votre mot de passe. L’inscription crée votre organisation au plan Gratuit et vous en attribue le rôle propriétaire.
+2. **Choisir l’organisation active**. Connectez-vous sur [/login](http://127.0.0.1:8000/login). [Mon espace](http://127.0.0.1:8000/account) réunit vos organisations. Utilisez [Membres](http://127.0.0.1:8000/organization/members) pour inviter des collègues et gérer leurs rôles selon vos droits.
+3. **Configurer le catalogue**. Dans [Organisation](http://127.0.0.1:8000/organization), ajoutez une marque, puis ses magasins et produits. Dans un CSV, reprenez leurs noms exacts.
+4. **Importer des avis**. Dans [Importations](http://127.0.0.1:8000/organization/reviews/import), téléchargez le modèle et importez un fichier UTF-8. La colonne `text` est obligatoire. L’historique indique les nouveaux avis, les rejets et les doublons. Pour une intégration, créez une clé dans [Clés API](http://127.0.0.1:8000/organization/api-keys) et suivez le protocole [REST](review-imports.md).
+5. **Consulter l’analyse**. Dans [Avis clients](http://127.0.0.1:8000/organization/reviews), attendez « Analyse terminée ». Le sentiment est automatiquement prédit, avec le score de sa classe. En Pro, les thèmes détectés figurent sur la même ligne.
+6. **Lire le dashboard**. Dans [Tableau de bord](http://127.0.0.1:8000/organization/dashboard), recherchez dans le texte et filtrez par période UTC, catalogue, source, statut ou sentiment. Le thème est disponible en Pro. Le quota suit le mois UTC entier.
+7. **Traiter les alertes Pro**. Dans [Alertes](http://127.0.0.1:8000/organization/alerts), consultez le motif, le statut et la priorité. Le propriétaire ou l’administrateur règle le seuil et peut marquer les alertes comme lues ou traitées.
+8. **Rédiger une réponse Pro**. Depuis un avis analysé, sélectionnez **Consulter** dans la colonne Réponse. Générez une suggestion, modifiez le texte et enregistrez-le. Régénérez si nécessaire. **Copier la réponse** copie le texte de travail pour relecture et utilisation à votre discrétion.
+9. **Exporter les avis**. Depuis **Avis clients**, choisissez **Tous** pour l’historique autorisé ou **Filtrés** après avoir appliqué les critères. Choisissez CSV ou XLSX. Un export filtré peut contenir uniquement l’en-tête si aucun avis ne correspond.
+10. **Vérifier le quota et le plan**. Ouvrez [Plan](http://127.0.0.1:8000/organization/plan). Gratuit couvre le sentiment et 1 000 avis par mois. Pro couvre 50 000 avis, les thèmes, les alertes, les réponses et plusieurs marques. Seul l’opérateur local peut changer le plan.
+
+Les liens supposent un serveur web sur le port 8000. Pour le projet isolé de soutenance, utilisez le port 8019. Les ressources de l’interface principale sont locales.

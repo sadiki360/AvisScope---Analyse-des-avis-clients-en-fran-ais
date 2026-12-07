@@ -81,8 +81,9 @@ def test_dashboard_filters_aggregates_and_catalog_isolation(postgres):
         assert "Marque confidentielle" not in result.text
         assert "Indisponible dans le schéma actuel" in result.text
         assert 'aria-current="page"' in result.text and "sha384-" in result.text
-        assert "chart.js@4.5.1" in result.headers["Content-Security-Policy"]
-        assert "chart.js@4.5.1" not in owner.get("/organization").headers["Content-Security-Policy"]
+        assert 'src="/static/vendor/chart-4.5.1.umd.min.js"' in result.text
+        assert "https://" not in result.headers["Content-Security-Policy"]
+        assert "/static/vendor/chart-4.5.1.umd.min.js" not in owner.get("/organization").text
 
         assert owner.get(PATH, params={"brand_id": foreign_brand_id}).status_code == 404
         assert owner.get(PATH, params={"start": "2026-10-17", "end": "2026-10-15"}).status_code == 422

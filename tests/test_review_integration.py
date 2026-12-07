@@ -20,10 +20,32 @@ from app.main import app
 from app.models import Brand, Organization, Product, Review, ReviewImport, Store, UsageRecord
 from app.schemas.reviews import MAX_CSV_BYTES, ReviewInput
 from app.services.review_imports import import_reviews
+from app.services.integrations import revoke_api_key
 from app.services.quotas import reserve_monthly_reviews
 from test_integration import csrf, identity, invitation, postgres, signup
 from worker.analysis import AnalysisResult, process_review
 from worker.queue import dispatch_pending
+
+
+def test_revocation_between_authentication_and_import_is_respected(postgres, monkeypatch):
+    from app.routers import reviews as router
+
+    with TestClient(app, follow_redirects=False) as client:
+        signup(client, "Révocation concurrente")
+        headers = api_headers(client)
+        key_info = client.get("/api/v1/identity", headers=headers).json()
+        lock = router.lock_organization
+
+        def revoke_before_lock(db, organization_id):
+            with postgres.begin() as concurrent:
+                revoke_api_key(concurrent, organization_id, key_info["key_id"])
+            return lock(db, organization_id)
+
+        monkeypatch.setattr(router, "lock_organization", revoke_before_lock)
+        response = client.post("/api/v1/reviews", headers=headers, json={"text": "Avis après révocation"})
+        assert response.status_code == 401
+        with postgres() as db:
+            assert not db.scalar(select(Review.id).where(Review.organization_id == key_info["organization_id"]))
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("AVISSCOPE_RUN_INTEGRATION") != "1",

@@ -6,19 +6,33 @@
   <a class="btn btn-primary" href="/organization/reviews/import">Importations</a>
 </div>
 <p>Quota du mois UTC · <strong>{{ used }} / {{ plan.monthly_reviews }}</strong> avis</p>
+{% include "review_filters.html" %}
+<section class="panel mb-3" aria-label="Exporter les avis">
+  <h2 class="h5">Exporter les avis</h2>
+  {% for format in ('csv', 'xlsx') %}
+  <a class="btn btn-outline-secondary btn-sm mb-1" href="/organization/reviews/export/{{ format }}">Tous · {{ format|upper }}</a>
+  {% if export_query_string %}
+  <a class="btn btn-outline-primary btn-sm mb-1" href="/organization/reviews/export/{{ format }}?{{ export_query_string }}">Filtrés · {{ format|upper }}</a>
+  {% endif %}
+  {% endfor %}
+</section>
 <section class="panel">
   {% if items %}
   <div class="table-responsive">
     <table class="table align-middle mb-0">
-      <thead><tr><th scope="col">Avis</th><th scope="col">Publication UTC</th><th scope="col">Statut</th></tr></thead>
+      <thead><tr><th scope="col">Avis</th><th scope="col">Source</th><th scope="col">Publication UTC</th><th scope="col">Statut</th><th scope="col">Prédiction</th>{% if themes_enabled %}<th scope="col">Thèmes</th>{% endif %}{% if responses_enabled %}<th scope="col">Réponse</th>{% endif %}</tr></thead>
       <tbody>
       {% for review in items %}
       <tr>
         <td class="text-break">{{ review.text }}
           {% if review.brand %}<div class="small text-body-secondary">{{ review.brand.name }}{% if review.store %} · {{ review.store.name }}{% endif %}{% if review.product %} · {{ review.product.name }}{% endif %}</div>{% endif %}
         </td>
+        <td>{{ review.source|upper }}</td>
         <td class="text-nowrap">{{ review.published_at.strftime('%d/%m/%Y %H:%M') }}</td>
         <td>{{ statuses[review.status] }}</td>
+        <td>{% if review.status == 'completed' and review.sentiment %}{{ 'Positif' if review.sentiment == 'positive' else 'Négatif' }}{% if review.probability is not none %} · {{ '%.1f'|format(review.probability * 100) }} %{% endif %}{% else %}—{% endif %}</td>
+        {% if themes_enabled %}<td>{{ detected.get(review.id, [])|join(', ') or '—' }}</td>{% endif %}
+        {% if responses_enabled %}<td>{% if review.status == 'completed' and review.sentiment %}<a href="/organization/reviews/{{ review.id }}/reply">Consulter</a>{% else %}—{% endif %}</td>{% endif %}
       </tr>
       {% endfor %}
       </tbody>
@@ -26,5 +40,5 @@
   </div>
   {% else %}<p class="mb-0">Aucun avis sur cette page.</p>{% endif %}
 </section>
-{% if next_page %}<a class="btn btn-outline-secondary mt-3" href="?before={{ next_page }}">Avis précédents</a>{% endif %}
+{% if next_url %}<a class="btn btn-outline-secondary mt-3" href="{{ next_url }}">Avis précédents</a>{% endif %}
 {% endblock %}

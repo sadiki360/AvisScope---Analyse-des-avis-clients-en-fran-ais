@@ -1,0 +1,38 @@
+﻿{% extends "base.html" %}
+{% block title %}Réponse suggérée · AvisScope{% endblock %}
+{% block content %}
+<a href="/organization/reviews">Retour aux avis</a>
+<h1 class="mt-2">Réponse suggérée</h1>
+<section class="panel mb-3"><h2>Avis client</h2><p class="text-break mb-0">{{ review.text }}</p></section>
+<section class="panel">
+  <p class="text-body-secondary">Relisez et adaptez le brouillon avant toute utilisation.</p>
+  {% if draft %}
+    <label class="form-label" for="proposed">Suggestion automatique</label>
+    <textarea class="form-control mb-3" id="proposed" rows="7" readonly>{{ draft.proposed_text }}</textarea>
+  {% endif %}
+  {% if actor.role in manager_roles %}
+    <form method="post" class="mb-3">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn btn-outline-primary" name="action" value="generate">{{ 'Régénérer la suggestion' if draft else 'Générer une suggestion' }}</button>
+    </form>
+    {% if draft %}
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="form-label" for="edited">Votre brouillon</label>
+      <textarea class="form-control mb-3" id="edited" name="edited" rows="8" maxlength="5000" required>{{ draft.edited_text or draft.proposed_text }}</textarea>
+      <button class="btn btn-primary" name="action" value="save">Enregistrer le brouillon</button>
+    </form>
+    {% endif %}
+  {% elif draft and draft.edited_text %}
+    <label class="form-label" for="edited">Brouillon enregistré</label>
+    <textarea class="form-control" id="edited" rows="8" readonly>{{ draft.edited_text }}</textarea>
+  {% elif not draft %}
+    <p>Aucune suggestion disponible.</p>
+  {% endif %}
+  {% if draft %}
+    <button class="btn btn-outline-secondary mt-3" type="button" data-copy-reply>Copier la réponse</button>
+    <p class="small mt-2 mb-0" role="status" data-copy-status></p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/reply.js" defer></script>{% endblock %}

@@ -9,7 +9,7 @@ from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException
 
 from app.config import ConfigurationError
-from app.routers import accounts, dashboard, integrations, organizations, reviews
+from app.routers import accounts, dashboard, integrations, intelligence, organizations, reviews
 from app.routers.body_limits import CSV_PATH, ImportBodyLimit
 from app.routers.web import HTML_HEADERS, templates
 
@@ -22,6 +22,7 @@ app.include_router(dashboard.router)
 app.include_router(integrations.router)
 app.include_router(reviews.router)
 app.include_router(reviews.api)
+app.include_router(intelligence.router)
 
 
 def web_error(request: Request, status: int, message: str) -> HTMLResponse:

@@ -9,11 +9,13 @@ Chaque commande de cette section s’exécute depuis la racine du projet. L’ap
 .\.venv-ml\Scripts\python.exe -m ml.check_environment
 ```
 
-`requirements-ml.txt` liste les dépendances directes. `requirements-ml.lock.txt` fixe aussi les dépendances transitives pour Windows x64 et Python 3.12. `pandas` et `pyarrow` viennent de `datasets`. Les bibliothèques de visualisation pourront être ajoutées à l’environnement d’évaluation lorsque les figures seront nécessaires.
+`requirements-ml.txt` liste les dépendances directes. `requirements-ml.lock.txt` fixe aussi les dépendances transitives pour Windows x64 et Python 3.12. `pandas` et `pyarrow` viennent de `datasets`. Matplotlib génère les figures d’évaluation.
 
 ## Organisation
 
-La [fiche Allociné](allocine.md) décrit la révision retenue, les résultats mesurés et les commandes de reproduction.
+La [fiche Allociné](allocine.md) décrit la révision retenue, les résultats mesurés et les commandes de reproduction. Voir aussi le [guide du corpus commercial](commercial-annotation.md) et le [protocole d’entraînement du sentiment](sentiment.md).
+
+Le [dossier de fin de phase 8](phase8.md) documente l’annotation progressive, les commandes d’entraînement commercial et les prérequis d’intégration du Worker.
 
 | Chemin | Rôle |
 |---|---|
@@ -22,7 +24,8 @@ La [fiche Allociné](allocine.md) décrit la révision retenue, les résultats m
 | `ml/data/processed/` | Corpus consolidés, partitions figées et listes d’identifiants |
 | `ml/templates/` | Gabarits CSV vides versionnés |
 | `ml/preprocessing.py` | Normalisation NFC et des espaces, avec conservation des accents et de la ponctuation |
-| `ml/train_sentiment.py`, `ml/train_themes.py`, `ml/evaluate.py` | Points d’entrée réservés aux étapes suivantes |
+| `ml/train_sentiment.py`, `ml/evaluate.py` | Sélection en validation et évaluation du sentiment sur Allociné |
+| `ml/train_themes.py` | Point d’entrée réservé au futur entraînement des thèmes |
 | `ml/artifacts/<run_id>/` | Emplacement des futurs modèles et rapports d’expérience |
 
 Chaque future expérience devra enregistrer la graine utilisée par les partitions et estimateurs, les identifiants et empreintes des partitions, la révision du dataset, les versions des dépendances et les paramètres effectifs. Les caches Hugging Face pourront être placés dans `ml/data/cache/`. Le TF-IDF sera ajusté sur la partition d’entraînement.

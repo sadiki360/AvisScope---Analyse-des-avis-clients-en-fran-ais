@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>{% block title %}AvisScope{% endblock %}</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="/static/vendor/bootstrap-5.3.3.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH">
   <link rel="stylesheet" href="/static/avisscope.css">
 </head>
 <body{% if actor %} class="app-shell"{% endif %}>
   {% if actor %}
   <aside class="app-sidebar">
     <a class="sidebar-brand" href="/organization/dashboard"><span aria-hidden="true">A</span>AvisScope</a>
-    {{ navigation(actor, request.url.path, role_labels, manager_roles) }}
+    {{ navigation(actor, request.url.path, role_labels, manager_roles, request.state.unread_alerts|default(0)) }}
   </aside>
   {% endif %}
   <div class="app-main">
@@ -40,7 +40,7 @@
     {% if actor %}
     <details class="mobile-navigation">
       <summary>Navigation de l’organisation</summary>
-      {{ navigation(actor, request.url.path, role_labels, manager_roles) }}
+      {{ navigation(actor, request.url.path, role_labels, manager_roles, request.state.unread_alerts|default(0)) }}
     </details>
     {% endif %}
   </header>

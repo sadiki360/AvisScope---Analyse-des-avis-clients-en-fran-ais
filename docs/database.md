@@ -18,6 +18,10 @@ erDiagram
     REVIEWS ||--o{ REVIEW_THEMES : recoit
     THEMES ||--o{ REVIEW_THEMES : classe
     ORGANIZATIONS ||--o{ ALERTS : recoit
+    ORGANIZATIONS ||--o| ALERT_RULES : configure
+    THEMES o|--o{ ALERT_RULES : cible
+    ORGANIZATIONS ||--o{ REVIEW_ALERTS : recoit
+    REVIEWS ||--o| REVIEW_ALERTS : declenche
     REVIEWS ||--o{ RESPONSES : suscite
     MEMBERSHIPS o|--o{ RESPONSES : valide
     ORGANIZATIONS ||--o{ API_KEYS : gere
@@ -33,11 +37,13 @@ erDiagram
 | `brands` | Marques nommées et uniques par organisation. |
 | `stores` | Points de vente rattachés à une marque de la même organisation. |
 | `products` | Produits rattachés à une marque de la même organisation. |
-| `reviews` | Texte, source, date de publication, empreinte unique par organisation, sentiment, probabilité et statut. Un magasin ou un produit exige une marque correspondante. La recherche française utilise le vecteur `search_vector` et son index GIN. |
+| `reviews` | Texte, source, publication, importation, empreinte unique par organisation, sentiment, probabilité, date d’analyse, versions des modèles et statut. Un magasin ou un produit exige une marque correspondante. La recherche française utilise `search_vector` et son index GIN. Les reprises utilisent une génération et un bail. |
 | `review_imports` | Historique par organisation et source, avec la date et les compteurs de nouveaux avis, de rejets et de doublons. |
 | `themes` | Thèmes configurables, uniques par nom et par organisation. |
 | `review_themes` | Association unique entre un avis et un thème de la même organisation, avec score facultatif. |
 | `alerts` | Fenêtre temporelle, taux observé et de référence, volume, valeur p, indicateur de significativité et statut. |
+| `alert_rules` | Seuil de prédiction, thème facultatif de la même organisation, activation des alertes et volume minimal. |
+| `review_alerts` | Alerte individuelle unique dans l’organisation pour un avis, avec motif, priorité, statut et date. |
 | `responses` | Proposition, version modifiée, statut, auteur et dates. Une réponse validée ou envoyée exige une validation par un membre de l’organisation. Une adhésion qui sert d’historique de validation est protégée contre la suppression individuelle. |
 | `api_keys` | Libellé, empreinte unique, statut et dates de création, d’utilisation et de révocation. |
 | `invitations` | E-mail, rôle `admin` ou `member`, empreinte unique du jeton, expiration et statut. |

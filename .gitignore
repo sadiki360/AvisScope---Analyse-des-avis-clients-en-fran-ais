@@ -1,5 +1,6 @@
 .venv/
 .venv-ml/
+.venv-worker/
 .env
 .env.*
 !.env.example

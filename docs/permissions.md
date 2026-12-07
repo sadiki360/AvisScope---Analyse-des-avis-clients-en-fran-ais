@@ -13,7 +13,10 @@ L’organisation active est inscrite dans le JWT. Chaque route d’organisation 
 | Lister, créer ou révoquer les clés API | Oui | Oui | |
 | Importer des avis par CSV | Oui | Oui | |
 | Consulter les avis, les imports et le quota | Oui | Oui | Oui |
-| Changer le plan depuis le web | | | |
+| Exporter les avis de l’organisation active | Oui | Oui | Oui |
+| Consulter les alertes et les réponses Pro | Oui | Oui | Oui |
+| Régler les alertes, changer leur statut et modifier les brouillons Pro | Oui | Oui | |
+| Changer le plan depuis le web | Compte privilégié uniquement | | |
 
 Le propriétaire conserve son rôle et son adhésion. L’historique de validation des réponses peut empêcher la suppression d’une adhésion référencée. Le plan Gratuit autorise une marque et 1 000 avis par mois avec analyse du sentiment. Le plan Pro autorise plusieurs marques, 50 000 avis par mois, les thèmes, les alertes et les réponses proposées. Les droits sont centralisés dans `app/services/plans.py`. Les futurs traitements d’avis devront appeler ces contrôles au moment d’utiliser les fonctionnalités du plan.
 
@@ -32,6 +35,14 @@ Avec SMTP, l’application utilise STARTTLS ou TLS implicite selon la configurat
 
 Une clé complète est affichée à la création uniquement. Les intégrations passent la clé dans `Authorization: Bearer <clé>`. L’organisation est déterminée par la clé active. La route `GET /api/v1/identity` permet de vérifier l’association et met à jour la dernière utilisation.
 
+Après authentification d’un import, le statut de la clé est revérifié sous le verrou d’organisation partagé avec la révocation. Les exports utilisent la session navigateur et les droits de lecture de l’organisation active. En Gratuit, les colonnes thématiques et les réponses sont exclues. Les fichiers sont servis en téléchargement avec `Cache-Control: no-store` et les cellules textuelles sont protégées contre les formules. Les pages principales servent leurs scripts et feuilles de style depuis la même origine.
+
 ## Opérateur de démonstration
 
-Une personne disposant de l’accès local à la configuration et à PostgreSQL peut sélectionner un plan avec `python -m app.services.demo_plan ID_ORGANISATION pro` ou `free`. Le retour au plan Gratuit est refusé si l’organisation a plusieurs marques. Aucun paiement ni changement de plan depuis le web.
+Une personne disposant de l’accès local à la configuration et à PostgreSQL peut sélectionner un plan avec `python -m app.services.demo_plan ID_ORGANISATION pro` ou `free`. Le retour au plan Gratuit est refusé si l’organisation a plusieurs marques. Le changement de plan conserve les résultats d’analyse et le compteur du mois.
+
+### Compte privilégié
+
+Configurer dans le fichier local `.env` ignoré par Git l’adresse du compte existant dans `AVISSCOPE_PRIVILEGED_EMAIL` et **son identifiant dans `users.id`** dans `AVISSCOPE_PRIVILEGED_USER_ID`. L’opérateur doit s’assurer de l’identité du compte avant de le désigner. AvisScope ne vérifie pas les adresses e-mail à l’inscription. La correspondance exige donc les deux valeurs en plus du rôle propriétaire dans l’organisation active. Une valeur vide désactive le privilège. Redémarrer FastAPI après avoir modifié la configuration.
+
+La page **Plan** permet à ce propriétaire de confirmer chaque changement. En Pro, il peut aussi remettre en attente les anciens avis terminés sans version de modèle thématique. Le Dispatcher et le Worker reprennent ces avis existants sans réimport ni réservation de quota. Les autres comptes voient l’information sur le futur paiement en ligne.

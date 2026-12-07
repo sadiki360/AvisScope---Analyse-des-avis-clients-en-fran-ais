@@ -23,7 +23,7 @@ def test_maps_all_expected_tables() -> None:
     assert set(Base.metadata.tables) == {
         "users", "organizations", "memberships", "brands", "stores", "products",
         "reviews", "review_imports", "themes", "review_themes", "alerts", "responses", "api_keys",
-        "invitations", "usage_records",
+        "invitations", "usage_records", "alert_rules", "review_alerts",
     }
 
 
@@ -61,6 +61,18 @@ def test_organization_query_compiles_with_scope() -> None:
 def test_database_url_uses_psycopg(monkeypatch) -> None:
     monkeypatch.setenv("DATABASE_URL", "postgresql://localhost/avisscope")
     assert get_database_url().drivername == "postgresql+psycopg"
+
+
+def test_postgres_connection_timeout_has_a_default_and_obeys_the_url(monkeypatch):
+    from app import database
+
+    create_engine = Mock()
+    monkeypatch.setattr(database, "create_engine", create_engine)
+    for suffix, timeout in (("", 5), ("?connect_timeout=2", None)):
+        monkeypatch.setenv("DATABASE_URL", f"postgresql://localhost/avisscope{suffix}")
+        # Bypass the cache so this test never replaces a real engine used by other tests.
+        database.get_engine.__wrapped__()
+        assert create_engine.call_args.kwargs["connect_args"].get("connect_timeout") == timeout
 
 
 def test_database_url_is_required_only_for_database_access(monkeypatch) -> None:

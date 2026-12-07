@@ -24,7 +24,7 @@ HTML_HEADERS = {
     "Cache-Control": "no-store",
     "Referrer-Policy": "no-referrer",
     "Content-Security-Policy": (
-        "default-src 'none'; style-src 'self' https://cdn.jsdelivr.net; "
+        "default-src 'none'; style-src 'self'; "
         "script-src 'self'; img-src 'self' data:; form-action 'self'; "
         "base-uri 'none'; frame-ancestors 'none'"
     ),
@@ -62,13 +62,19 @@ def current_user(session: SessionClaims, db: DB) -> User:
 
 
 def active_membership(
+    request: Request,
     session: SessionClaims,
     user: Annotated[User, Depends(current_user)],
     db: DB,
 ) -> Membership:
     if session.organization_id is None:
         raise HTTPException(403, "Sélectionnez une organisation dans votre espace personnel.")
-    return membership_for(db, user.id, session.organization_id)
+    membership = membership_for(db, user.id, session.organization_id)
+    if request.method == "GET" and membership.organization.plan == "pro":
+        from app.services.intelligence import unread_alerts
+
+        request.state.unread_alerts = unread_alerts(db, membership.organization_id)
+    return membership
 
 
 def manager(membership: Annotated[Membership, Depends(active_membership)]) -> Membership:

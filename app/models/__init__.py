@@ -3,7 +3,7 @@ from datetime import date, datetime
 from sqlalchemy import (
     BigInteger, Boolean, CheckConstraint, Computed, Date, DateTime, Float,
     ForeignKey, ForeignKeyConstraint, Index, String, Text, UniqueConstraint,
-    false, func, text,
+    false, func, text, true,
 )
 from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -133,6 +133,7 @@ class Review(Identity, OrganizationOwned, CreatedAt, Base):
         Index("ix_reviews_org_store_published", "organization_id", "store_id", "published_at"),
         Index("ix_reviews_org_product_published", "organization_id", "product_id", "published_at"),
         Index("ix_reviews_org_status", "organization_id", "status"),
+        Index("ix_reviews_org_analyzed", "organization_id", "analyzed_at"),
         Index("ix_reviews_search_vector", "search_vector", postgresql_using="gin"),
         Index(
             "ix_reviews_analysis_due", "analysis_next_at", "id",
@@ -156,6 +157,10 @@ class Review(Identity, OrganizationOwned, CreatedAt, Base):
         DateTime(timezone=True), server_default=func.now()
     )
     analysis_error: Mapped[str | None] = mapped_column(String(80))
+    analyzed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sentiment_model_version: Mapped[str | None] = mapped_column(String(160))
+    themes_model_version: Mapped[str | None] = mapped_column(String(160))
+    analysis_epoch: Mapped[int] = mapped_column(server_default="0")
     search_vector: Mapped[str] = mapped_column(
         TSVECTOR, Computed("to_tsvector('french'::regconfig, text)", persisted=True)
     )
@@ -272,6 +277,48 @@ class Response(Identity, OrganizationOwned, CreatedAt, Base):
 
     review: Mapped[Review] = relationship(viewonly=True)
     validator: Mapped[Membership | None] = relationship(viewonly=True)
+
+
+class AlertRule(OrganizationOwned, Base):
+    __tablename__ = "alert_rules"
+    __table_args__ = (
+        CheckConstraint("threshold BETWEEN 0 AND 1", name="threshold"),
+        CheckConstraint("minimum_volume >= 10", name="minimum_volume"),
+        ForeignKeyConstraint(
+            ["organization_id", "theme_id"], ["themes.organization_id", "themes.id"],
+            ondelete="CASCADE",
+        ),
+    )
+
+    organization_id: Mapped[int] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), primary_key=True
+    )
+    enabled: Mapped[bool] = mapped_column(Boolean, server_default=true())
+    threshold: Mapped[float] = mapped_column(Float, server_default="0.75")
+    theme_id: Mapped[int | None] = mapped_column(BigInteger)
+    spikes_enabled: Mapped[bool] = mapped_column(Boolean, server_default=true())
+    minimum_volume: Mapped[int] = mapped_column(server_default="20")
+
+
+class ReviewAlert(Identity, OrganizationOwned, CreatedAt, Base):
+    __tablename__ = "review_alerts"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "review_id"], ["reviews.organization_id", "reviews.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("organization_id", "review_id"),
+        CheckConstraint("status IN ('open', 'acknowledged', 'closed')", name="status"),
+        CheckConstraint("priority IN ('normal', 'high')", name="priority"),
+        Index("ix_review_alerts_org_status", "organization_id", "status"),
+    )
+
+    review_id: Mapped[int] = mapped_column(BigInteger)
+    reason: Mapped[str] = mapped_column(String(200))
+    priority: Mapped[str] = mapped_column(String(8))
+    status: Mapped[str] = mapped_column(String(16), server_default="open")
+
+    review: Mapped[Review] = relationship(viewonly=True)
 
 
 class ApiKey(Identity, OrganizationOwned, CreatedAt, Base):
